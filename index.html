@@ -13,69 +13,78 @@
         <nav>
             <ul>
                 <li><a href="#">Home</a></li>
-                <li><a href="#">Browse Skills</a></li>
-                <li><a href="#">Offer Skills</a></li>
+                <li><a href="#filter-section">Browse Skills</a></li>
+                <li><a href="#add-skill-section">Offer Skills</a></li>
                 <li><a href="#">About</a></li>
             </ul>
         </nav>
     </header>
 
+    <section class="hero">
+        <h2>Trade Skills, Grow Together</h2>
+        <p>Find someone to teach you, or share what you know.</p>
+    </section>
+
     <main>
         <section id="filter-section">
             <h2>Browse Skills</h2>
+            <div class="filter-buttons">
                 <button type="button" data-category="All">All</button>
                 <button type="button" data-category="Programming">Programming</button>
                 <button type="button" data-category="Music">Music</button>
                 <button type="button" data-category="Career">Career</button>
-            <div id="skill-list"></div>
-        </section>
-        
-        <section class="hero">
-            <h2>Trade Skills, Grow Together</h2>
-                <p>Find someone to teach you, or share what you know.</p>
+                <button type="button" data-category="Language">Language</button>
+            </div>
+            <p id="skill-status" role="status">Loading skills...</p>
+            <div id="skill-list" class="card-container"></div>
         </section>
 
-        <section class="skills">
-            <h2>Skill Offerings</h2>
+        <section id="add-skill-section">
+            <h2>Offer a Skill</h2>
+            <form id="add-skill-form">
+                <label>Title
+                    <input type="text" id="skill-title" name="title" required>
+                </label>
+                <label>Category
+                    <select id="skill-category" name="category" required>
+                        <option value="Programming">Programming</option>
+                        <option value="Music">Music</option>
+                        <option value="Career">Career</option>
+                        <option value="Language">Language</option>
+                    </select>
+                </label>
+                <label>Price ($/hr)
+                    <input type="number" id="skill-price" name="price" min="0" step="0.01" required>
+                </label>
+                <label>Description
+                    <textarea id="skill-description" name="description" rows="3" required></textarea>
+                </label>
+                <button type="submit">Add Skill</button>
+                <p id="form-message" role="status"></p>
+            </form>
+        </section>
 
-            <section class="skills">
-                <h2>Skill Offerings</h2>
+        <section id="calculator-section">
+            <h2>Cost Calculator</h2>
+            <label>Hourly rate ($) <input type="number" id="rate" min="0" step="0.01"></label>
+            <label>Hours <input type="number" id="hours" min="0" step="0.25"></label>
+            <button type="button" id="calculate-btn">Calculate</button>
+            <p id="cost-result"></p>
+        </section>
 
-                <div class="card-container">
-
-                    <div class="card">
-                        <h3>Guitar Lessons</h3>
-                            <p>Beginner acoustic guitar basics.</p>
-                            <p class="price">$20/hr</p>
-                            <p class="provider">Provider: Maria</p>
-                            <p class="details" hidden>Includes chords, strumming patterns, and learning your first full song.</p>
-                    </div>
-
-                    <div class="card">
-                        <h3>Spanish Tutoring</h3>
-                            <p>Conversational Spanish practice.</p>
-                            <p class="price">$15/hr</p>
-                            <p class="provider">Provider: Carlos</p>
-                            <p class="details" hidden>Focuses on speaking and listening, with weekly vocabulary goals.</p>
-                    </div>
-
-                    <div class="card">
-                        <h3>Web Design Help</h3>
-                            <p>Intro to HTML and CSS.</p>
-                            <p class="price">$25/hr</p>
-                            <p class="provider">Provider: Jordan</p>
-                            <p class="details" hidden>Build a simple personal site and learn layout basics step by step.</p>
-                    </div>
-
-                    <div class="card">
-                        <h3>Cooking Basics</h3>
-                            <p>Easy, healthy weeknight meals.</p>
-                            <p class="price">$18/hr</p>
-                            <p class="provider">Provider: Aisha</p>
-                            <p class="details" hidden>Covers knife skills, meal planning, and three beginner recipes.</p>
-                    </div>
-                </div>
-            </section>
+        <section id="match-section">
+            <h2>Find My Match</h2>
+            <label>Category
+                <select id="match-category">
+                    <option>Programming</option>
+                    <option>Music</option>
+                    <option>Career</option>
+                    <option>Language</option>
+                </select>
+            </label>
+            <label>Max price ($) <input type="number" id="max-price" min="0"></label>
+            <button type="button" id="match-btn">Find My Match</button>
+            <div id="match-results" class="card-container"></div>
         </section>
     </main>
 
@@ -83,30 +92,9 @@
         <p>&copy; 2026 SkillSwap</p>
     </footer>
 
-    <section id="calculator-section">
-        <h2>Cost Calculator</h2>
-            <label>Hourly rate ($) <input type="number" id="rate" min="0" step="0.01"></label>
-            <label>Hours <input type="number" id="hours" min="0" step="0.25"></label>
-        <button type="button" id="calculate-btn">Calculate</button>
-        <p id="cost-result"></p>
-    </section>
-
-    <section id="match-section">
-        <h2>Find My Match</h2>
-            <label>Category
-                <select id="match-category">
-                    <option>Programming</option>
-                    <option>Music</option>
-                    <option>Career</option>
-                </select>
-            </label>
-        <label>Max price ($) <input type="number" id="max-price" min="0"></label>
-        <button type="button" id="match-btn">Find My Match</button>
-        <div id="match-results"></div>
-    </section>
-
     <script src="skillswap-functions.js"></script>
+    <script src="api-service.js"></script>
     <script src="script.js"></script>
-    
+
 </body>
 </html>
