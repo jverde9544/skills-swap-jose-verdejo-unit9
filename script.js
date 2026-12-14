@@ -1,18 +1,9 @@
-const cards = document.querySelectorAll('.card');
+// Skills now come from the backend API instead of a hardcoded array.
+let allSkills = [];
+let currentCategory = 'All';
 
-cards.forEach(card => {
-  card.addEventListener('click', () => {
-    const details = card.querySelector('.details');
-    details.hidden = !details.hidden;
-  });
-});
-
-const allSkills = [
-  { title: 'Python Tutoring', category: 'Programming', price: 20 },
-  { title: 'JavaScript Help', category: 'Programming', price: 25 },
-  { title: 'Guitar Lessons', category: 'Music', price: 15 },
-  { title: 'Resume Review', category: 'Career', price: 0 }
-];
+const skillList = document.getElementById('skill-list');
+const skillStatus = document.getElementById('skill-status');
 
 function renderSkills(container, list) {
   container.innerHTML = '';
@@ -22,27 +13,90 @@ function renderSkills(container, list) {
   }
   list.forEach((skill) => {
     const card = document.createElement('div');
-    card.className = 'skill-card';
+    card.className = 'card';
+
     const title = document.createElement('h3');
     title.textContent = skill.title;
+
+    const category = document.createElement('p');
+    category.textContent = skill.category;
+
+    const price = document.createElement('p');
+    price.className = 'price';
+    price.textContent = Number(skill.price) === 0 ? 'Free' : `$${skill.price}/hr`;
+
+    const provider = document.createElement('p');
+    provider.className = 'provider';
+    provider.textContent = `Provider: ${skill.provider || 'Anonymous'}`;
+
     const details = document.createElement('p');
-    const price = skill.price === 0 ? 'Free' : `$${skill.price}/hr`;
-    details.textContent = `${skill.category} - ${price}`;
-    card.append(title, details);
+    details.className = 'details';
+    details.hidden = true;
+    details.textContent = skill.description;
+
+    card.append(title, category, price, provider, details);
+    // Click a card to show or hide its description
+    card.addEventListener('click', () => {
+      details.hidden = !details.hidden;
+    });
     container.appendChild(card);
   });
 }
 
-const skillList = document.getElementById('skill-list');
+function showCurrentSkills() {
+  renderSkills(skillList, filterSkillsByCategory(allSkills, currentCategory));
+}
 
+// Waits for fetchSkills() to resolve, stores the data, and renders it
+async function loadSkills() {
+  try {
+    allSkills = await window.apiService.fetchSkills();
+    skillStatus.textContent = '';
+    showCurrentSkills();
+  } catch (error) {
+    skillStatus.textContent =
+      'Could not load skills. Is the backend running on http://localhost:3000?';
+  }
+}
+
+// Category filter buttons
 document.querySelectorAll('[data-category]').forEach((button) => {
   button.addEventListener('click', () => {
-    renderSkills(skillList, filterSkillsByCategory(allSkills, button.dataset.category));
+    currentCategory = button.dataset.category;
+    showCurrentSkills();
   });
 });
 
-renderSkills(skillList, allSkills);
+// Add-skill form: create the skill in the database, then reload the list
+const addSkillForm = document.getElementById('add-skill-form');
+const formMessage = document.getElementById('form-message');
 
+addSkillForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const skillData = {
+    title: document.getElementById('skill-title').value.trim(),
+    category: document.getElementById('skill-category').value,
+    price: Number(document.getElementById('skill-price').value),
+    description: document.getElementById('skill-description').value.trim(),
+  };
+
+  if (!skillData.title || !skillData.description || skillData.price < 0) {
+    formMessage.textContent = 'Please fill in every field with a price of 0 or more.';
+    return;
+  }
+
+  try {
+    await window.apiService.createSkill(skillData);
+    formMessage.textContent = `"${skillData.title}" was added!`;
+    addSkillForm.reset();
+    await loadSkills();
+  } catch (error) {
+    formMessage.textContent = 'Could not add the skill. Please try again.';
+  }
+});
+
+// Cost calculator
 document.getElementById('calculate-btn').addEventListener('click', () => {
   const rate = document.getElementById('rate').value;
   const hours = document.getElementById('hours').value;
@@ -56,6 +110,7 @@ document.getElementById('calculate-btn').addEventListener('click', () => {
   result.textContent = `Total: $${total.toFixed(2)}`;
 });
 
+// Match finder (uses the skills loaded from the API)
 document.getElementById('match-btn').addEventListener('click', () => {
   const category = document.getElementById('match-category').value;
   const maxPrice = document.getElementById('max-price').value;
@@ -68,3 +123,5 @@ document.getElementById('match-btn').addEventListener('click', () => {
   const needs = { category, maxPrice: Number(maxPrice) };
   renderSkills(results, matchSkillsToUser(needs, allSkills));
 });
+
+loadSkills();
